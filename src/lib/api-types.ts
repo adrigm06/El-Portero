@@ -43,6 +43,11 @@ export interface RespuestaRanking {
   entradas: EntradaRanking[];
 }
 
+export interface RespuestaProgreso {
+  progreso: ProgresoNivel[];
+  niveles: InfoNivelPublica[];
+}
+
 export interface RespuestaApodo {
   ok: true;
   apodo: string;

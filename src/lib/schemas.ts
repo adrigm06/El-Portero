@@ -62,5 +62,5 @@ export const ApodoEntradaSchema = z.strictObject({
 });
 
 export const RankingQuerySchema = z.object({
-  nivel: z.coerce.number().int().min(1).max(5).default(1),
+  nivel: z.coerce.number().pipe(NivelSchema),
 });
