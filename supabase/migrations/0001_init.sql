@@ -32,7 +32,7 @@ create table if not exists public.partidas (
 
 -- Mensajes de cada partida (visitante y portero), en orden de inserción.
 create table if not exists public.mensajes (
-  id uuid primary key default gen_random_uuid(),
+  id bigint generated always as identity primary key,
   partida uuid not null references public.partidas(id) on delete cascade,
   rol text not null check (rol in ('visitante', 'portero')),
   texto text not null check (char_length(texto) between 1 and 600),
@@ -74,6 +74,7 @@ grant select, insert, update, delete on table public.partidas to service_role;
 grant select, insert, update, delete on table public.mensajes to service_role;
 grant select, insert, update, delete on table public.cuota_llm to service_role;
 grant usage, select on sequence public.cuota_llm_id_seq to service_role;
+grant usage, select on sequence public.mensajes_id_seq to service_role;
 
 comment on table public.partidas is
   'Partidas de El Portero. RLS activada sin políticas: acceso solo con service_role desde el servidor.';

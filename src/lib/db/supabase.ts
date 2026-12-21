@@ -73,7 +73,7 @@ interface PartidaCamel {
 type PartidaCruda = PartidaFila | PartidaCamel;
 
 interface MensajeFila {
-  id: string;
+  id: string | number;
   partida: string;
   rol: string;
   texto: string;
@@ -200,7 +200,7 @@ export function crearRepositorioSupabase(
       verificarError(respuesta);
       const filas = (respuesta.data ?? []) as MensajeFila[];
       return filas.map((fila) => ({
-        id: fila.id,
+        id: String(fila.id),
         partidaId: fila.partida,
         rol: fila.rol as Rol,
         texto: fila.texto,
