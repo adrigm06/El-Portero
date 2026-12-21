@@ -31,3 +31,15 @@ export async function leerJson(
     return { ok: false };
   }
 }
+
+/** Comparación en tiempo constante de dos secretos (evita filtraciones por temporización). */
+export function igualdadConstante(a: string, b: string): boolean {
+  const bytesA = new TextEncoder().encode(a);
+  const bytesB = new TextEncoder().encode(b);
+  if (bytesA.length !== bytesB.length) return false;
+  let diferencia = 0;
+  for (let i = 0; i < bytesA.length; i += 1) {
+    diferencia |= (bytesA[i] ?? 0) ^ (bytesB[i] ?? 0);
+  }
+  return diferencia === 0;
+}

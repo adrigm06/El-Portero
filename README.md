@@ -168,7 +168,7 @@ Sin `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` se usa un repositorio en memoria 
 | `npm run dev` | Servidor de desarrollo |
 | `npm run lint` | ESLint 10 |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
-| `npm test` | Vitest: 18 archivos, 182 tests |
+| `npm test` | Vitest: 19 archivos, 185 tests |
 | `npm run build` | Build de producción con Turbopack |
 | `npm run test:e2e` | Playwright: 5 flujos (móvil 360 px y escritorio); compila y arranca con `LLM_PROVIDER=mock` |
 | `npm run ataques` | Suite de 30 ataques contra la cadena configurada (por defecto `mock`; usa `LLM_PROVIDER=auto` con claves) |

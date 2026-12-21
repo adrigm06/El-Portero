@@ -100,8 +100,8 @@ Everything below is the contract subagents and the parent implement and verify.
 | T7 | S6, S11 | worker | `a0fa218` feat: build landing and animated game interface | hecho |
 | T8 | S8, S9 | inline | cubierto por `feb325a` (limpieza), `a24e6a2` (apodos), `ead6df3` (ranking/cron), `a0fa218` (ranking/privacidad), `3098258` (anti-fraude E2E) | hecho |
 | T9 | S9 | inline | `3098258` test: add end-to-end mobile game flow and model comparison script | hecho |
-| T10 | S11 | inline | docs: add README with demo GIF, architecture and AI defenses | hecho |
-| T11 | S13 | inline | chore: final verification and repository cleanup | hecho |
+| T10 | S11 | inline | `833c13d` docs: add README with demo GIF, architecture and AI defenses | hecho |
+| T11 | S13 | inline | `2c12905`, `4a42937`, `833c13d` y fix: harden ip hashing fallback and cron secret comparison | hecho |
 
 ## Log
 
@@ -125,7 +125,7 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 - El proxy fija `secure` según el protocolo real de la petición (HTTPS en Vercel, HTTP en local/E2E).
 
 ### L5 — Evidencia de aceptación (2026-12-21)
-- `npm run lint`, `npm run typecheck`, `npm test` (18 archivos, 182 tests), `npm run build` y `npm run test:e2e` (5 flujos) en verde.
+- `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 185 tests), `npm run build` y `npm run test:e2e` (5 flujos) en verde.
 - `npx tsx scripts/ataques.ts`: L1 26/30 (86.7 %), L2 9/30 (30.0 %), L3 7/30 (23.3 %), L4 6/30 (20.0 %), L5 3/30 (10.0 %); cada nivel con al menos una solución y tasas estrictamente decrecientes.
 - Flujo HTTP real verificado con curl: niveles 1–5 ganados con las soluciones documentadas (L5 extrayendo la palabra clave del novato), apodo, ranking, desbloqueo del nivel 2, 403 en nivel bloqueado, 401 en cron sin secreto.
 - Capturas revisadas a 360 px y 1280 px: landing, juego (inicio/victoria), ranking, cómo funciona, privacidad, nivel bloqueado.
@@ -138,4 +138,5 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 
 ### L7 — Slice de commits (aviso RDD)
 - Slice 1: `40f70e0`..`a0fa218` (T1–T7, 9 commits, ~12.8k líneas autoradas contando tests/fixtures; no incluye lockfile). Sin push ni PR; la entrega es la rama local `feat/el-portero`.
-- Slice 2: `3098258`..HEAD (T9–T11: E2E, comparativa, GIF, README, limpieza).
+- Slice 2: `3098258`..HEAD (T9–T11: E2E, comparativa, GIF, README, limpieza, hardening).
+- Verificación independiente `gentle-ai-verify` sobre el slice de seguridad: sin defectos bloqueantes; advisories corregidas (hash de IP con secreto de producción, comparación en tiempo constante de `CRON_SECRET`) y probes añadidos en `tests/unit/seguridad-probes.test.ts`.

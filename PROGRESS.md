@@ -10,7 +10,7 @@
 | 3 | Ranking: apodos filtrados, recuento en servidor, tabla por nivel | ✅ aceptada (T6–T8) |
 | 4 | Explicación y publicación: lecciones, retención 30 días, privacidad, Playwright | ✅ aceptada (T8–T10) |
 
-**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (18 archivos, 182 tests), `npm run build`, `npm run test:e2e` (5 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
+**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 185 tests), `npm run build`, `npm run test:e2e` (5 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
 
 ## Hecho
 
@@ -41,3 +41,4 @@ Ver `odd/tasks/el-portero.md` → "Design decisions" (D1–D9).
 - Aplicar `supabase/migrations/0001_init.sql` en un proyecto Supabase real (no se ha ejecutado contra un Postgres real en este entorno).
 - Desplegar en Vercel con `SESSION_SECRET`, `CRON_SECRET`, claves de Supabase y de proveedores; revisar las condiciones gratuitas de NVIDIA, el uso no comercial de Vercel y la pausa por inactividad de Supabase.
 - Repetir la suite de ataques cuando cambie el modelo configurado.
+- Revisión nativa RDD no disponible en este entorno: `gentle-ai native review status/v7` es anterior a v9 (actualizar gentle-ai o quitar el override del binario de desarrollo). La verificación independiente se hizo con `gentle-ai-verify` sobre el slice de seguridad: sin defectos bloqueantes; se endurecieron el hash de IP en producción y la comparación de `CRON_SECRET`, y se añadieron probes de atomicidad/filtro.

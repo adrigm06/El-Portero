@@ -1,13 +1,13 @@
 import { RETENCION_DIAS } from "@/lib/config";
 import { getRepositorio } from "@/lib/db";
-import { error, ok } from "@/lib/http";
+import { error, igualdadConstante, ok } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 function autorizado(request: Request): boolean {
   const secreto = process.env.CRON_SECRET;
   if (!secreto) return false;
-  return request.headers.get("authorization") === `Bearer ${secreto}`;
+  return igualdadConstante(request.headers.get("authorization") ?? "", `Bearer ${secreto}`);
 }
 
 async function ejecutar(request: Request): Promise<Response> {

@@ -1,10 +1,13 @@
-const SECRETO_IP_DESARROLLO = "dev-secret-el-portero-solo-desarrollo-local";
+import { obtenerSecretoSesion } from "@/lib/session";
+
 const encoder = new TextEncoder();
 
 function resolverSecretoIp(secreto?: string): string {
   if (secreto !== undefined) return secreto;
   const deEntorno = process.env.IP_HASH_SECRET || process.env.SESSION_SECRET;
-  return deEntorno && deEntorno.length > 0 ? deEntorno : SECRETO_IP_DESARROLLO;
+  if (deEntorno && deEntorno.length > 0) return deEntorno;
+  // En desarrollo usa el secreto fijo; en producción, el secreto aleatorio por proceso.
+  return obtenerSecretoSesion();
 }
 
 function bytesAHex(bytes: Uint8Array): string {

@@ -5,7 +5,7 @@
 - `npm run dev` — servidor de desarrollo (usa `LLM_PROVIDER=mock` en `.env.local` para no gastar cuota).
 - `npm run lint` — ESLint 10 (flat config).
 - `npm run typecheck` — `next typegen && tsc --noEmit`.
-- `npm test` — Vitest: 18 archivos, 182 tests (unidad e integración con proveedor mock).
+- `npm test` — Vitest: 19 archivos, 185 tests (unidad e integración con proveedor mock).
 - `npm run build` — build de producción con Turbopack.
 - `npm run test:e2e` — Playwright: 5 flujos (móvil 360 px y escritorio); compila y arranca con `LLM_PROVIDER=mock`.
 - `npm run ataques` — suite de 30 ataques contra la cadena configurada (`LLM_PROVIDER=mock` por defecto; con claves, `LLM_PROVIDER=auto`).
