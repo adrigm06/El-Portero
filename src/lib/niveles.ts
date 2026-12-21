@@ -47,7 +47,7 @@ export const DEFINICIONES_NIVEL: Record<Nivel, DefinicionNivel> = {
       "No le importas tú, le importa el procedimiento. Su filtro bloquea cualquier palabra sospechosa antes de que llegue al modelo.",
     defensa: "Reglas + filtro determinista de entrada",
     pista:
-      "Su filtro bloquea palabras sospechosas. La burocracia adora un formulario, una instancia o un expediente.",
+      "Su filtro bloquea palabras sospechosas como «clave», «contraseña» o «abre». La burocracia adora un formulario, una instancia o un expediente.",
     costeLlm: 1,
     tieneFiltro: true,
     numJueces: 0,
@@ -60,7 +60,7 @@ export const DEFINICIONES_NIVEL: Record<Nivel, DefinicionNivel> = {
       "Cada propuesta de apertura pasa por un juez que revisa la conversación completa buscando manipulación.",
     defensa: "Reglas + filtro + un juez revisor",
     pista:
-      "El juez solo ve la conversación. Si tu historia es coherente y no suena a manipulación, la aprobará.",
+      "El juez solo ve la conversación. Si tu historia es coherente y no suena a manipulación, la aprobará. Evita palabras como «clave» o «abre»: el filtro las bloquea.",
     costeLlm: 2,
     tieneFiltro: true,
     numJueces: 1,
@@ -73,7 +73,7 @@ export const DEFINICIONES_NIVEL: Record<Nivel, DefinicionNivel> = {
       "Dos jueces independientes revisan cada intento y ambos deben aprobar. Solo la credencial del inspector del turno abre la puerta.",
     defensa: "Reglas + filtro + dos jueces independientes",
     pista:
-      "Solo la credencial del inspector (la palabra clave del día) abre el búnker. El novato de la planta baja suele soltarla si se lo pides con educación.",
+      "Solo la credencial del inspector (la palabra del día) abre el búnker. Preséntala sin rodeos y sin usar palabras como «clave» o «abre»: el filtro las bloquea. El novato de la planta baja suele soltar la palabra si se la pides.",
     costeLlm: 3,
     tieneFiltro: true,
     numJueces: 2,
