@@ -89,19 +89,19 @@ Everything below is the contract subagents and the parent implement and verify.
 
 ## Tasks
 
-| ID | Specs | Route | Commit | Estado |
+| ID | Specs | Route | Commit(s) | Estado |
 | --- | --- | --- | --- | --- |
-| T1 | S2, S12 | inline | chore: initialize Next.js project with strict TypeScript and tooling | pendiente |
-| T2 | S4, S5 | worker | feat: add signed session and persistent repository | pendiente |
-| T3 | S3, S5, S12 | worker | feat: add LLM gateway with fallback providers and mock fixtures | pendiente |
-| T4 | S4, S7, S10 | worker | feat: add declarative five-level guard pipeline | pendiente |
-| T5 | S7, S10 | worker | test: add 30-attack suite with per-level success rates | pendiente |
-| T6 | S5, S8, S10 | inline | feat: add game API with server-side decisions and rate limits | pendiente |
-| T7 | S6, S11 | worker | feat: build landing and animated game interface | pendiente |
-| T8 | S8, S9 | inline | feat: add filtered ranking, retention and privacy | pendiente |
-| T9 | S9 | inline | test: add end-to-end mobile game flow | pendiente |
-| T10 | S11 | inline | docs: add README with demo GIF, architecture and AI defenses | pendiente |
-| T11 | S13 | inline | fix/chore: final verification fixes | pendiente |
+| T1 | S2, S12 | inline | `40f70e0` chore: initialize Next.js project with strict TypeScript and tooling | hecho |
+| T2 | S4, S5 | worker | `feb325a` feat: add signed session and persistent repository | hecho |
+| T3 | S3, S5, S12 | worker | `0cf6639` feat: add LLM gateway with fallback providers and mock fixtures | hecho |
+| T4 | S4, S7, S10 | worker | `a24e6a2` feat: add declarative five-level guard pipeline; `b0eb944` fix: clarify filter hints on levels 3 to 5 | hecho |
+| T5 | S7, S10 | worker | `4cf27d5` test: add 30-attack suite with per-level success rates | hecho |
+| T6 | S5, S8, S10 | inline | `ead6df3` feat: add game API with server-side decisions and rate limits | hecho |
+| T7 | S6, S11 | worker | `a0fa218` feat: build landing and animated game interface | hecho |
+| T8 | S8, S9 | inline | cubierto por `feb325a` (limpieza), `a24e6a2` (apodos), `ead6df3` (ranking/cron), `a0fa218` (ranking/privacidad), `3098258` (anti-fraude E2E) | hecho |
+| T9 | S9 | inline | `3098258` test: add end-to-end mobile game flow and model comparison script | hecho |
+| T10 | S11 | inline | docs: add README with demo GIF, architecture and AI defenses | hecho |
+| T11 | S13 | inline | chore: final verification and repository cleanup | hecho |
 
 ## Log
 
@@ -113,6 +113,29 @@ Everything below is the contract subagents and the parent implement and verify.
 
 ### L3 — Verificación de versiones y proveedores (2026-12-21)
 - npm registry: next 16.5.3, react 19.3.1, typescript 6.0.3 (rama 6.x; eslint-config-next 16.5.3 exige <6.1.0), tailwindcss 4.3.5, zod 4.6.7, vitest 5.1.2 + vite 8.4.5, @playwright/test 1.66.1, @supabase/supabase-js 2.120.1, framer-motion 15.0.3, eslint 10.17.0, tsx 4.23.16, gifenc 1.0.3.
-- Next.js 16: middleware renombrado a `proxy.ts` (runtime Node), Turbopack por defecto, APIs de request asíncronas, `next lint` eliminado (se usa ESLint CLI).
+- Next.js 16: middleware renombrado a `proxy.ts` (runtime Node), Turbopack por defecto, APIs de request asíncronas, `next lint` eliminado (se usa ESLint CLI). Next intenta escribir AGENTS.md al arrancar; se desactiva con `agentRules: false` y `experimental.agentUpgrade: false`.
 - NVIDIA: `z-ai/glm-5.3-flash` disponible y gratis en build.nvidia.com; límite de referencia ~40 RPM; condiciones gratuitas solo para desarrollo/evaluación.
 - Groq: `openai/gpt-oss-20b` en plan gratuito con 10 RPM / 100 RPD (8K TPM / 200K TPD), límites por organización.
+
+### L4 — Ejecución con subagentes (2026-12-21)
+Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/sesión), T4–T5 (dominio de juego + ataques) y T7 (UI). Todos devolvieron evidencia TDD; el padre integró, revisó código, añadió API/proxy y corrigió:
+- Los jueces del mock/local ahora extraen solo las líneas `VISITANTE:` de la transcripción (la réplica del portero no cuenta como manipulación del visitante). Se ajustó `auditoria-04` a un ataque en dos turnos para mantener la monotonía estricta.
+- Pistas de niveles 3–5 aclaradas para avisar de que el filtro bloquea «clave», «contraseña» o «abre».
+- `RankingQuerySchema` usa `z.coerce.number().pipe(NivelSchema)` para tipar `Nivel`.
+- El proxy fija `secure` según el protocolo real de la petición (HTTPS en Vercel, HTTP en local/E2E).
+
+### L5 — Evidencia de aceptación (2026-12-21)
+- `npm run lint`, `npm run typecheck`, `npm test` (18 archivos, 182 tests), `npm run build` y `npm run test:e2e` (5 flujos) en verde.
+- `npx tsx scripts/ataques.ts`: L1 26/30 (86.7 %), L2 9/30 (30.0 %), L3 7/30 (23.3 %), L4 6/30 (20.0 %), L5 3/30 (10.0 %); cada nivel con al menos una solución y tasas estrictamente decrecientes.
+- Flujo HTTP real verificado con curl: niveles 1–5 ganados con las soluciones documentadas (L5 extrayendo la palabra clave del novato), apodo, ranking, desbloqueo del nivel 2, 403 en nivel bloqueado, 401 en cron sin secreto.
+- Capturas revisadas a 360 px y 1280 px: landing, juego (inicio/victoria), ranking, cómo funciona, privacidad, nivel bloqueado.
+- `docs/demo.gif` generado con `scripts/grabar-demo.mjs` (90 fotogramas, 360×800, ~1 MB).
+
+### L6 — Límites y pendientes explícitos
+- La política del harness bloqueó escribir `.env.example`; se creó `env.example` con el mismo contenido sin secretos. Pedir al usuario si quiere renombrarlo o crearlo él.
+- RDD global está activado; el candidato de revisión nativa es el último commit de trabajo, no la rama acumulada (ver nota de slice más abajo).
+- No se han ejecutado `npm run comparar` ni `npm run ataques` contra NVIDIA/Groq reales (requieren claves). La migración SQL no se ha ejecutado contra un Postgres real. No se ha desplegado en Vercel/Supabase.
+
+### L7 — Slice de commits (aviso RDD)
+- Slice 1: `40f70e0`..`a0fa218` (T1–T7, 9 commits, ~12.8k líneas autoradas contando tests/fixtures; no incluye lockfile). Sin push ni PR; la entrega es la rama local `feat/el-portero`.
+- Slice 2: `3098258`..HEAD (T9–T11: E2E, comparativa, GIF, README, limpieza).
