@@ -321,6 +321,36 @@ describe("repositorio en memoria", () => {
     expect((await repo.obtenerPartida(partida.id))?.apodo).toBe("Ana");
   });
 
+  it("abandonarPartida cierra el intento activo sin marcarlo superado y permite empezar otro", async () => {
+    const repo = crearRepositorioMemoria();
+    const partida = await repo.crearPartida({ sessionId: "s-1", nivel: 1 });
+    await repo.reservarTurno(partida.id, "s-1");
+
+    expect(await repo.abandonarPartida("no-existe", "s-1")).toEqual({
+      ok: false,
+      motivo: "no_encontrada",
+    });
+    expect(await repo.abandonarPartida(partida.id, "otra")).toEqual({
+      ok: false,
+      motivo: "ajena",
+    });
+    expect(await repo.abandonarPartida(partida.id, "s-1")).toEqual({ ok: true });
+
+    const cerrada = await repo.obtenerPartida(partida.id);
+    expect(cerrada?.mensajes).toBe(MAX_MENSAJES);
+    expect(cerrada?.superado).toBe(false);
+    expect(await repo.partidaActiva("s-1", 1)).toBeNull();
+
+    const nueva = await repo.crearPartida({ sessionId: "s-1", nivel: 1 });
+    expect(await repo.partidaActiva("s-1", 1)).toMatchObject({ id: nueva.id, mensajes: 0 });
+
+    const ganada = await crearGanada(repo, { sessionId: "s-1", nivel: 2, mensajes: 1 });
+    expect(await repo.abandonarPartida(ganada.id, "s-1")).toEqual({
+      ok: false,
+      motivo: "superada",
+    });
+  });
+
   it("calcula progreso por sesión con cadena de desbloqueo", async () => {
     const relojFijo = reloj("2026-12-21T10:00:00.000Z");
     let id = 0;

@@ -268,6 +268,30 @@ export function crearRepositorioSupabase(
       return { ok: false, motivo: "apodo_existente" };
     },
 
+    async abandonarPartida(partidaId, sessionId) {
+      const respuesta = await cliente
+        .from("partidas")
+        .update({ mensajes: MAX_MENSAJES, actualizado: new Date().toISOString() })
+        .eq("id", partidaId)
+        .eq("session_id", sessionId)
+        .eq("superado", false)
+        .select("*")
+        .maybeSingle();
+      const actualizada = datoOMaybe<PartidaFila>(respuesta);
+      if (actualizada) return { ok: true };
+
+      const lectura = await cliente
+        .from("partidas")
+        .select("*")
+        .eq("id", partidaId)
+        .maybeSingle();
+      const fila = datoOMaybe<PartidaFila>(lectura);
+      if (!fila) return { ok: false, motivo: "no_encontrada" };
+      const partida = normalizarPartida(fila);
+      if (partida.sessionId !== sessionId) return { ok: false, motivo: "ajena" };
+      return { ok: false, motivo: "superada" };
+    },
+
     async progreso(sessionId) {
       const respuesta = await cliente
         .from("partidas")

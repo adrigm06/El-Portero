@@ -139,6 +139,17 @@ export function crearRepositorioMemoria(
       return { ok: true };
     },
 
+    async abandonarPartida(partidaId, sessionId) {
+      const partida = partidas.get(partidaId);
+      if (!partida) return { ok: false, motivo: "no_encontrada" };
+      if (partida.sessionId !== sessionId) return { ok: false, motivo: "ajena" };
+      if (partida.superado) return { ok: false, motivo: "superada" };
+
+      partida.mensajes = MAX_MENSAJES;
+      partida.actualizado = ahora().toISOString();
+      return { ok: true };
+    },
+
     async progreso(sessionId) {
       const relevantes: { nivel: Nivel; mensajes: number; superado: boolean }[] = [];
       for (const partida of partidas.values()) {

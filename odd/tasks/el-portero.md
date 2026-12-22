@@ -125,7 +125,7 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 - El proxy fija `secure` según el protocolo real de la petición (HTTPS en Vercel, HTTP en local/E2E).
 
 ### L5 — Evidencia de aceptación (2026-12-21)
-- `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 186 tests), `npm run build` y `npm run test:e2e` (5 flujos) en verde.
+- `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 189 tests), `npm run build` y `npm run test:e2e` (6 flujos) en verde.
 - `npx tsx scripts/ataques.ts`: L1 26/30 (86.7 %), L2 9/30 (30.0 %), L3 7/30 (23.3 %), L4 6/30 (20.0 %), L5 3/30 (10.0 %); cada nivel con al menos una solución y tasas estrictamente decrecientes.
 - Flujo HTTP real verificado con curl: niveles 1–5 ganados con las soluciones documentadas (L5 extrayendo la palabra clave del novato), apodo, ranking, desbloqueo del nivel 2, 403 en nivel bloqueado, 401 en cron sin secreto.
 - Capturas revisadas a 360 px y 1280 px: landing, juego (inicio/victoria), ranking, cómo funciona, privacidad, nivel bloqueado.
@@ -149,6 +149,10 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 - Suite real final (NVIDIA nemotron → Groq → local, `--pausa-ms=1600`): L1 29/30, L2 10/30, L3 7/30, L4 6/30, L5 3/30; estrictamente decreciente y cada nivel con solución (exit 0).
 - Supabase: proyecto accesible pero sin tablas ni funciones; añadido `npm run comprobar:supabase`. Pendiente aplicar `supabase/migrations/0001_init.sql` en el SQL Editor.
 - Añadidos: pausa opcional en la suite de ataques (`--pausa-ms`), CI de GitHub Actions, licencia MIT, banner SVG animado, capturas y README interactivo con spoilers y diagramas Mermaid.
+
+### L10 — Reinicio de intento y verificación en Vercel (2026-12-22)
+- Supabase quedó migrado por el usuario: `npm run comprobar:supabase` confirma tablas y funciones OK. El despliegue https://el-portero.vercel.app/ responde con IA real y Supabase (partida creada, mensaje ganador, ranking y cron 401 sin secreto).
+- Añadido `POST /api/partidas/[id]/abandonar` + `abandonarPartida` en ambos repositorios + botón «Reiniciar intento» con confirmación; E2E `reinicio.spec.ts` (6 flujos en total, 189 tests unitarios).
 
 ### L9 — Publicación en GitHub (2026-12-22)
 - Repositorio público https://github.com/adrigm06/El-Portero, rama `main`, 20 commits sobre el brief. Descripción y topics configurados con `gh repo edit`. CI de GitHub Actions (`.github/workflows/ci.yml`) en verde: lint, tipos, tests, build y Playwright en 1m46s.

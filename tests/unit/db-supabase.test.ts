@@ -360,6 +360,42 @@ describe("repositorio Supabase", () => {
     }
   });
 
+  it("abandonarPartida marca mensajes al máximo si la partida es de la sesión y no está superada", async () => {
+    const cliente = new ClienteFalso([ok({ id: "p-1" })]);
+    const repo = crearRepositorioSupabase("https://x.supabase.co", "key", cliente);
+
+    expect(await repo.abandonarPartida("p-1", "s-1")).toEqual({ ok: true });
+    expect(metodos(cliente.operaciones, "update")[0]?.args[0]).toMatchObject({
+      mensajes: MAX_MENSAJES,
+      actualizado: expect.any(String),
+    });
+    expect(metodos(cliente.operaciones, "eq").map((o) => o.args)).toEqual([
+      ["id", "p-1"],
+      ["session_id", "s-1"],
+      ["superado", false],
+    ]);
+    expect(metodos(cliente.operaciones, "select")[0]?.args).toEqual(["*"]);
+    expect(metodos(cliente.operaciones, "maybeSingle")).toHaveLength(1);
+  });
+
+  it("abandonarPartida explica el motivo cuando la actualización no afecta filas", async () => {
+    const casos: Array<{ fila: Record<string, unknown> | null; motivo: string }> = [
+      { fila: null, motivo: "no_encontrada" },
+      { fila: { ...filaPartida, session_id: "otra" }, motivo: "ajena" },
+      { fila: { ...filaPartida, superado: true }, motivo: "superada" },
+    ];
+
+    for (const caso of casos) {
+      const cliente = new ClienteFalso([ok(null), ok(caso.fila)]);
+      const repo = crearRepositorioSupabase("https://x.supabase.co", "key", cliente);
+      expect(await repo.abandonarPartida("p-1", "s-1")).toEqual({
+        ok: false,
+        motivo: caso.motivo,
+      });
+      expect(cliente.tablas).toEqual(["partidas", "partidas"]);
+    }
+  });
+
   it("progreso selecciona campos mínimos y calcula la cadena de niveles", async () => {
     const cliente = new ClienteFalso([
       ok([

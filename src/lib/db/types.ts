@@ -70,6 +70,11 @@ export interface Repositorio {
     sessionId: string,
     apodo: string,
   ): Promise<{ ok: boolean; motivo?: "no_encontrada" | "ajena" | "no_superada" | "apodo_existente" }>;
+  /** Cierra un intento activo sin ganarlo para que no se reanude; permite empezar otro. */
+  abandonarPartida(
+    partidaId: string,
+    sessionId: string,
+  ): Promise<{ ok: boolean; motivo?: "no_encontrada" | "ajena" | "superada" }>;
   progreso(sessionId: string): Promise<ProgresoNivel[]>;
   ranking(nivel: Nivel, limite?: number): Promise<EntradaRanking[]>;
   consumirCuota(input: {

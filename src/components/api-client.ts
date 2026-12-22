@@ -255,6 +255,18 @@ export function guardarApodo(
   );
 }
 
+function esOk(valor: unknown): valor is { ok: true } {
+  return esObjeto(valor) && valor.ok === true;
+}
+
+export function abandonarPartida(partidaId: string): Promise<ResultadoApi<{ ok: true }>> {
+  return pedir(
+    `/api/partidas/${encodeURIComponent(partidaId)}/abandonar`,
+    { method: "POST" },
+    esOk,
+  );
+}
+
 export function obtenerProgreso(): Promise<ResultadoApi<RespuestaProgreso>> {
   return pedir("/api/progreso", {}, esRespuestaProgreso);
 }

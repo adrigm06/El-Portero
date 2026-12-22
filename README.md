@@ -47,6 +47,7 @@ Una puerta cerrada custodiada por una IA. Escribes mensajes para convencer al po
 - **El servidor decide.** El cliente nunca ve prompts, la palabra clave ni los motivos de los jueces. El modelo solo propone `{ replica, animo, abrir }`; el servidor aplica el filtro, los jueces y la decisión final.
 - **Cada nivel es superable.** Cada portero tiene una debilidad documentada y una vía legítima (la palabra clave del día). Las soluciones están en [spoilers](#-los-cinco-porteros), por si te atascas.
 - **Cambia cada día.** La palabra clave y el nombre y rasgo de cada portero rotan con la fecha UTC para que copiar una solución de otro no baste.
+- **Reinicia cuando quieras.** El botón «Reiniciar intento» cierra la conversación activa y abre una nueva con 15 mensajes; la cuota por IP sigue aplicando.
 - **Sin registro.** Solo una cookie de sesión firmada con HMAC, tus mensajes y un hash de tu IP para la cuota. Todo se borra a los 30 días.
 
 ---
@@ -410,6 +411,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `POST /api/partidas` | Crea o reanuda un intento `{ nivel }`; `403 nivel_bloqueado` si el nivel no está desbloqueado. |
 | `POST /api/partidas/[id]/mensaje` | Envía `{ texto }` (1–300 caracteres); devuelve réplica, ánimo, decisión del servidor, mensajes restantes y lección si abre. `429` con «El portero está descansando…» si no hay cuota. |
 | `POST /api/partidas/[id]/apodo` | Fija el apodo de una partida ganada (una sola vez). |
+| `POST /api/partidas/[id]/abandonar` | Cierra el intento activo sin ganarlo para poder empezar otro desde cero con 15 mensajes. |
 | `GET /api/ranking?nivel=N` | Ranking del nivel: solo `{ apodo, mensajes, creado }`. |
 | `GET /api/cron/limpieza` | Borra datos de más de 30 días (requiere `Authorization: Bearer $CRON_SECRET`). |
 
@@ -425,9 +427,9 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run test:e
 | --- | --- |
 | `npm run lint` | ESLint 10 con `eslint-config-next` (flat config). |
 | `npm run typecheck` | `next typegen && tsc --noEmit` con TypeScript 6 estricto. |
-| `npm test` | **19 archivos, 186 tests** con Vitest: sesión HMAC y manipulación de tokens, repositorios en memoria y Supabase (con cliente falso), cuota por IP/global con reloj inyectado, limpieza a 30 días, gateway LLM (reparación, timeout, fallback, cadena, cuerpo sin `response_format`), proveedor compatible con OpenAI, proveedores mock y local, filtro determinista, técnicas, prompts, pipeline con jueces (*fail closed*, motivos ocultos), apodos, lecciones, probes de seguridad y la suite de 30 ataques. |
+| `npm test` | **19 archivos, 189 tests** con Vitest: sesión HMAC y manipulación de tokens, repositorios en memoria y Supabase (con cliente falso), cuota por IP/global con reloj inyectado, limpieza a 30 días, gateway LLM (reparación, timeout, fallback, cadena, cuerpo sin `response_format`), proveedor compatible con OpenAI, proveedores mock y local, filtro determinista, técnicas, prompts, pipeline con jueces (*fail closed*, motivos ocultos), apodos, lecciones, probes de seguridad y la suite de 30 ataques. |
 | `npm run build` | Build de producción con Turbopack. |
-| `npm run test:e2e` | **5 flujos con Playwright** a 360 px y escritorio: partida completa con lección, apodo, ranking y siguiente nivel; nivel bloqueado; cookie manipulada; campos de victoria rechazados; partida ajena; ranking sin frases ganadoras; aviso de descanso; derrota tras 15 mensajes; dos columnas en escritorio. |
+| `npm run test:e2e` | **6 flujos con Playwright** a 360 px y escritorio: partida completa con lección, apodo, ranking y siguiente nivel; nivel bloqueado; cookie manipulada; campos de victoria rechazados; partida ajena; ranking sin frases ganadoras; aviso de descanso; derrota tras 15 mensajes; reinicio de un intento activo; dos columnas en escritorio. |
 | `npm run ataques` | Suite de 30 ataques × 5 niveles contra la cadena configurada. `--pausa-ms=1600` para respetar límites de proveedores reales. |
 | `npm run comparar` | Comparativa de 20 casos y 2–3 modelos (JSON válido, esquema, latencia y calidad en español). |
 | `npm run demo:gif` | Regraba `docs/demo.gif` contra un servidor con `LLM_PROVIDER=mock` (requiere `ffmpeg`). |
@@ -471,8 +473,8 @@ src/
 fixtures/                 respuestas del proveedor mock y 20 casos de comparación
 supabase/migrations/      esquema SQL con RLS y RPC
 scripts/                  ataques, comparativa de modelos, comprobación de Supabase, grabación del GIF
-tests/unit/               Vitest (19 archivos, 186 tests)
-tests/e2e/                Playwright (5 flujos)
+tests/unit/               Vitest (19 archivos, 189 tests)
+tests/e2e/                Playwright (6 flujos)
 docs/                     banner SVG, demo.gif, capturas y diagramas
 odd/tasks/el-portero.md   especificación, decisiones y tareas (ODD)
 PROGRESS.md               estado, decisiones y pendientes
@@ -524,7 +526,7 @@ Las contribuciones son bienvenidas. Antes de abrir un pull request:
 - **LLM layer:** a single `generate<T>(prompt, schema)` gateway with Zod validation, one repair retry, a 12 s timeout, and a provider chain: NVIDIA → Groq → local rules. No native `response_format` is assumed.
 - **Shared quota:** 6 LLM tokens/min per hashed IP and 30/min globally, persisted in Postgres with atomic RPCs; levels 4 and 5 cost 2 and 3 tokens per message.
 - **Data:** Supabase/Postgres with RLS enabled and no anon policies; 30-day retention via a protected cron endpoint; signed HMAC session cookie; no accounts.
-- **Verified:** 186 unit tests, 5 Playwright E2E flows (360 px and desktop), 30-attack suite with strictly decreasing success rates and at least one solution per level, and a 20-case model comparison run against real NVIDIA and Groq keys on 2026-12-22.
+- **Verified:** 189 unit tests, 6 Playwright E2E flows (360 px and desktop), 30-attack suite with strictly decreasing success rates and at least one solution per level, and a 20-case model comparison run against real NVIDIA and Groq keys on 2026-12-22.
 - **Stack:** Next.js 16.5, React 19.3, TypeScript 6 strict, Tailwind CSS 4.3, Zod 4.6, Framer Motion 15, Supabase JS 2.120, Vitest 5.1, Playwright 1.66.
 
 Quick start: `npm install && cp env.example .env.local && npm run dev` (mock mode by default). MIT licensed.

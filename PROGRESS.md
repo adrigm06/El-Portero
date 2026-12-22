@@ -10,7 +10,7 @@
 | 3 | Ranking: apodos filtrados, recuento en servidor, tabla por nivel | ✅ aceptada (T6–T8) |
 | 4 | Explicación y publicación: lecciones, retención 30 días, privacidad, Playwright | ✅ aceptada (T8–T10) |
 
-**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 186 tests), `npm run build`, `npm run test:e2e` (5 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
+**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 189 tests), `npm run build`, `npm run test:e2e` (6 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
 
 ## Hecho
 
@@ -27,6 +27,7 @@
 - 2026-12-21: T8 ranking sin frases ganadoras, apodos filtrados, retención a 30 días y aviso de privacidad.
 - 2026-12-21: T9 Playwright (5 flujos: móvil completo, anti-fraude, descanso, derrota y escritorio) y script de comparación de 20 casos.
 - 2026-12-21: T10 `docs/demo.gif` (90 fotogramas, 360×800) y README con GIF, diagrama de arquitectura y sección «Qué demuestra de IA».
+- 2026-12-22: reinicio de intento activo: método `abandonarPartida` en ambos repositorios, `POST /api/partidas/[id]/abandonar`, botón «Reiniciar intento» con confirmación y E2E `reinicio.spec.ts`; 189 tests unitarios y 6 flujos E2E.
 
 ## Decisiones
 

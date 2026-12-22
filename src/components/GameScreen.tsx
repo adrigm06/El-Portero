@@ -8,6 +8,7 @@ import type { ProgresoNivel } from "@/lib/db/types";
 import type { InfoNivelPublica } from "@/lib/game/types";
 import type { Animo, Leccion, Nivel, Tecnica } from "@/lib/schemas";
 import {
+  abandonarPartida,
   crearPartida,
   enviarMensaje,
   mensajeDeError,
@@ -53,6 +54,7 @@ export function GameScreen({ nivel, infoInicial }: GameScreenProps) {
   const [enviando, setEnviando] = useState(false);
   const [avisoDescanso, setAvisoDescanso] = useState<string | null>(null);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [reiniciando, setReiniciando] = useState(false);
 
   const solicitudRef = useRef(0);
   const enviandoRef = useRef(false);
@@ -124,10 +126,34 @@ export function GameScreen({ nivel, infoInicial }: GameScreenProps) {
     setTexto("");
     setEnviando(false);
     enviandoRef.current = false;
+    setReiniciando(false);
     setAvisoDescanso(null);
     setErrorEnvio(null);
     setEstado({ fase: "cargando" });
     setIntento((valor) => valor + 1);
+  }
+
+  async function reiniciarIntento() {
+    if (estado.fase !== "lista" || enviandoRef.current || reiniciando) return;
+    const sesionActual = estado.sesion;
+    if (sesionActual.superado) return;
+    const confirmado = window.confirm(
+      "¿Reiniciar el intento? Se cerrará esta conversación y volverás a tener 15 mensajes.",
+    );
+    if (!confirmado) return;
+
+    setReiniciando(true);
+    setErrorEnvio(null);
+    setAvisoDescanso(null);
+    const resultado = await abandonarPartida(sesionActual.partida.id);
+    setReiniciando(false);
+    if (!resultado.ok && resultado.status !== 409) {
+      setErrorEnvio(
+        mensajeDeError(resultado, "No hemos podido reiniciar el intento. Inténtalo de nuevo."),
+      );
+      return;
+    }
+    reintentar();
   }
 
   async function enviar(textoCrudo: string) {
@@ -389,6 +415,17 @@ export function GameScreen({ nivel, infoInicial }: GameScreenProps) {
                 {sesion.infoNivel.pista}
               </p>
             </details>
+
+            {!sesion.superado && !perdido ? (
+              <button
+                type="button"
+                onClick={() => void reiniciarIntento()}
+                disabled={reiniciando || enviando}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-cream-400 underline decoration-brass-500/40 underline-offset-4 transition-colors hover:text-brass-200 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {reiniciando ? "Reiniciando…" : "Reiniciar intento"}
+              </button>
+            ) : null}
           </section>
 
           <div className="min-w-0 space-y-4">
