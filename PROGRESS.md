@@ -27,6 +27,7 @@
 - 2026-12-21: T8 ranking sin frases ganadoras, apodos filtrados, retención a 30 días y aviso de privacidad.
 - 2026-12-21: T9 Playwright (5 flujos: móvil completo, anti-fraude, descanso, derrota y escritorio) y script de comparación de 20 casos.
 - 2026-12-21: T10 `docs/demo.gif` (90 fotogramas, 360×800) y README con GIF, diagrama de arquitectura y sección «Qué demuestra de IA».
+- 2026-12-22: puertas por nivel en `src/components/DoorArt.tsx` + variantes CSS: nivel 1 madera original; nivel 2 madera reforzada con hierro, cadena y candado; nivel 3 acero institucional con ventana enrejada, buzón y sello; nivel 4 blindaje con rueda de bóveda, teclado y luz REC; nivel 5 búnker con rueda central, pistones, balizas y franjas de peligro. Sección «Las cinco puertas» en `/como-funciona`, capturas nuevas, `docs/demo.gif` con el recorrido de puertas y README actualizado.
 - 2026-12-22: reinicio de intento activo: método `abandonarPartida` en ambos repositorios, `POST /api/partidas/[id]/abandonar`, botón «Reiniciar intento» con confirmación y E2E `reinicio.spec.ts`; 189 tests unitarios y 6 flujos E2E.
 
 ## Decisiones

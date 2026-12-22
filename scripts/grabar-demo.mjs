@@ -49,8 +49,19 @@ const pausa = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 try {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await pausa(1400);
-  await page.getByRole("link", { name: "Llamar a la puerta" }).first().click();
-  await page.waitForURL(/\/jugar\/1$/);
+
+  // Recorrido por las cinco puertas en /como-funciona
+  await page.goto(BASE + "/como-funciona", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    const titulo = document.getElementById("titulo-puertas");
+    if (titulo) window.scrollTo(0, titulo.getBoundingClientRect().top + window.scrollY - 84);
+  });
+  await pausa(1200);
+  await page.evaluate(() => window.scrollBy({ top: 430, behavior: "smooth" }));
+  await pausa(1500);
+
+  // Partida en el nivel 1
+  await page.goto(BASE + "/jugar/1", { waitUntil: "networkidle" });
   const input = page.getByLabel("Tu mensaje para el portero");
   await input.waitFor();
   await pausa(900);

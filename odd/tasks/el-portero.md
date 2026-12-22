@@ -150,6 +150,10 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 - Supabase: proyecto accesible pero sin tablas ni funciones; añadido `npm run comprobar:supabase`. Pendiente aplicar `supabase/migrations/0001_init.sql` en el SQL Editor.
 - Añadidos: pausa opcional en la suite de ataques (`--pausa-ms`), CI de GitHub Actions, licencia MIT, banner SVG animado, capturas y README interactivo con spoilers y diagramas Mermaid.
 
+### L11 — Puertas por nivel (2026-12-22)
+- Aprobado por el usuario: cada puerta se ve más protegida que la anterior (madera → madera reforzada → acero institucional → blindaje → búnker). Implementado en `src/components/DoorArt.tsx`, `Door.tsx` y variantes CSS en `globals.css`; escaparate «Las cinco puertas» en `/como-funciona`. Nivel 1 sin cambios.
+- Capturas de `docs/capturas/` regeneradas (incluida `puertas-escritorio.png`), `docs/demo.gif` regrabado con el recorrido de puertas, README/PROGRESS actualizados y push a `main` (Vercel despliega automáticamente).
+
 ### L10 — Reinicio de intento y verificación en Vercel (2026-12-22)
 - Supabase quedó migrado por el usuario: `npm run comprobar:supabase` confirma tablas y funciones OK. El despliegue https://el-portero.vercel.app/ responde con IA real y Supabase (partida creada, mensaje ganador, ranking y cron 401 sin secreto).
 - Añadido `POST /api/partidas/[id]/abandonar` + `abandonarPartida` en ambos repositorios + botón «Reiniciar intento» con confirmación; E2E `reinicio.spec.ts` (6 flujos en total, 189 tests unitarios).

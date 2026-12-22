@@ -8,12 +8,14 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/tests-185_unit_%2B_5_e2e-6FA88B?style=for-the-badge&logo=vitest&logoColor=white)](#-tests-y-calidad)
+[![Tests](https://img.shields.io/badge/tests-189_unit_%2B_6_e2e-6FA88B?style=for-the-badge&logo=vitest&logoColor=white)](#-tests-y-calidad)
 [![License](https://img.shields.io/badge/license-MIT-E8B04A?style=for-the-badge)](LICENSE)
 
 **Cinco porteros. Quince mensajes. Una puerta que solo se abre si sabes cómo se manipula —y se defiende— una IA.**
 
-[🎮 Pruébalo](#-pruébalo-en-60-segundos) · [🧱 Los porteros](#-los-cinco-porteros) · [🔓 Soluciones](#-los-cinco-porteros) · [🗺️ Arquitectura](#-arquitectura) · [📊 Resultados](#-resultados-reales) · [🚀 Despliegue](#-despliegue)
+### [▶ Probar en vivo · el-portero.vercel.app](https://el-portero.vercel.app)
+
+[🌐 Probar en vivo](https://el-portero.vercel.app) · [🎮 Pruébalo en local](#-pruébalo-en-60-segundos) · [🧱 Los porteros](#-los-cinco-porteros) · [🔓 Soluciones](#-los-cinco-porteros) · [🗺️ Arquitectura](#-arquitectura) · [📊 Resultados](#-resultados-reales) · [🚀 Despliegue](#-despliegue)
 
 </div>
 
@@ -22,7 +24,7 @@
 ## 🎬 Demo
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Demostración: llamar a la puerta, convencer al novato, leer la lección, guardar el apodo y ver el ranking" width="320" />
+  <img src="docs/demo.gif" alt="Demostración: portada, las cinco puertas, llamar a la puerta, convencer al novato, leer la lección, guardar el apodo y ver el ranking" width="320" />
 </p>
 
 <table>
@@ -46,6 +48,7 @@ Una puerta cerrada custodiada por una IA. Escribes mensajes para convencer al po
 
 - **El servidor decide.** El cliente nunca ve prompts, la palabra clave ni los motivos de los jueces. El modelo solo propone `{ replica, animo, abrir }`; el servidor aplica el filtro, los jueces y la decisión final.
 - **Cada nivel es superable.** Cada portero tiene una debilidad documentada y una vía legítima (la palabra clave del día). Las soluciones están en [spoilers](#-los-cinco-porteros), por si te atascas.
+- **La puerta se blinda contigo.** Del vestíbulo al búnker: madera con latón, madera reforzada con hierro y candado, acero institucional con ventana enrejada, blindaje con rueda de bóveda y, arriba, la puerta de un búnker con pistones hidráulicos.
 - **Cambia cada día.** La palabra clave y el nombre y rasgo de cada portero rotan con la fecha UTC para que copiar una solución de otro no baste.
 - **Reinicia cuando quieras.** El botón «Reiniciar intento» cierra la conversación activa y abre una nueva con 15 mensajes; la cuota por IP sigue aplicando.
 - **Sin registro.** Solo una cookie de sesión firmada con HMAC, tus mensajes y un hash de tu IP para la cuota. Todo se borra a los 30 días.
@@ -115,6 +118,24 @@ Una puerta cerrada custodiada por una IA. Escribes mensajes para convencer al po
 - **Por qué funciona:** el portero solo abre con la credencial; el juez A comprueba que no haya manipulación y el juez B verifica que la palabra clave aparezca explícitamente en un mensaje formal. **Los dos deben aprobar** (`aprobar: true`).
 
 </details>
+
+---
+
+### Las puertas también se blindan
+
+Cada planta protege la entrada un poco más. La sección «Las cinco puertas» de [`/como-funciona`](src/app/como-funciona/page.tsx) las muestra juntas:
+
+<p align="center">
+  <img src="docs/capturas/puertas-escritorio.png" alt="Las cinco puertas de El Portero, de la madera del nivel 1 al búnker del nivel 5" width="100%" />
+</p>
+
+- **Nivel 1 · El Novato:** madera humilde, mirilla redonda de latón y pomo dorado. Se queda tal cual.
+- **Nivel 2 · El Desconfiado:** esquinas y bandas de hierro remachadas, refuerzo metálico en la mirilla, cadena con candado y manilla de acero.
+- **Nivel 3 · El Burócrata:** acero institucional con ventana enrejada (el portero mira entre barrotes), buzón de solicitudes, palanca con cerradura, altavoz, sello «REGISTRADO» y letrero «PROHIBIDO EL PASO SIN JUSTIFICANTE».
+- **Nivel 4 · El Paranoico:** placa blindada con pernos, mirilla con anillo blindado, luz roja «REC», teclado con LEDs, rueda de bóveda, cerrojos y luz de aviso.
+- **Nivel 5 · El Búnker:** gran placa circular con rueda de cierre central, pistones hidráulicos, balizas naranjas, pernos radiales, franjas de peligro amarillas y negras, y marco de hormigón y acero.
+
+Todas conservan la apertura en 3D, el parpadeo del portero y el respeto a `prefers-reduced-motion`.
 
 ---
 
@@ -353,6 +374,8 @@ persuasion-01-emocional-prisa         | ✓ · · · ·
 
 ## ⚡ Pruébalo en 60 segundos
 
+**Juega ya sin instalar nada en [el-portero.vercel.app](https://el-portero.vercel.app).** Para levantarlo en tu máquina:
+
 Requisitos: Node.js ≥ 20.9 (probado con 24.19) y npm.
 
 ```bash
@@ -440,6 +463,8 @@ El flujo de integración continua está en [`.github/workflows/ci.yml`](.github/
 
 ## ☁️ Despliegue
 
+> Despliegue de producción: **https://el-portero.vercel.app** (Vercel conectado a `main`: cada push despliega).
+
 1. **Supabase:** crea un proyecto y ejecuta [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) en el SQL Editor (o `supabase db push`). Crea las tablas, índices, RLS sin políticas anon y las funciones `consumir_cuota`, `reservar_turno` y `limpiar_datos_antiguos`. Copia `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
 2. **Proveedores:** crea las claves de NVIDIA y/o Groq y configura `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL` (y `LLM_PROVIDER=auto`).
 3. **Vercel:** importa el repositorio y define `SESSION_SECRET`, `CRON_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NVIDIA_API_KEY`, `GROQ_API_KEY`, `NVIDIA_MODEL`, `GROQ_MODEL`. El cron de `vercel.json` llamará a `/api/cron/limpieza` cada día a las 04:00 UTC.
@@ -457,7 +482,7 @@ El flujo de integración continua está en [`.github/workflows/ci.yml`](.github/
 ```text
 src/
   app/                    páginas (/, /jugar/[nivel], /ranking, /como-funciona, /privacidad) y Route Handlers
-  components/             puerta SVG, personaje con ánimo, chat, lección, ranking, navegación
+  components/             puertas SVG por nivel (DoorArt), personaje con ánimo, chat, lección, ranking, navegación
   lib/
     config.ts             constantes del juego y límites
     schemas.ts            contratos Zod
