@@ -578,3 +578,424 @@
     pointer-events: none;
   }
 }
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Puertas por nivel: de la madera del novato al búnker acorazado      */
+  /* ------------------------------------------------------------------ */
+
+  .door-art {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Nivel 2 · El Desconfiado: madera oscura con refuerzos de hierro */
+  .door-frame[data-nivel="2"] {
+    background:
+      linear-gradient(180deg, rgba(246, 211, 138, 0.12), transparent 16%),
+      linear-gradient(135deg, #33261a 0%, #170f0a 42%, #261b12 68%, #0e0906 100%);
+    box-shadow:
+      0 34px 60px -24px rgba(0, 0, 0, 0.92),
+      0 0 0 1px rgba(140, 150, 160, 0.28),
+      inset 0 1px 0 rgba(200, 210, 220, 0.22),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.6);
+  }
+
+  .door-leaf[data-nivel="2"] {
+    background:
+      repeating-linear-gradient(
+        91deg,
+        rgba(0, 0, 0, 0.2) 0 1px,
+        transparent 1px 6px,
+        rgba(255, 214, 160, 0.04) 6px 7px,
+        transparent 7px 13px
+      ),
+      linear-gradient(104deg, #3a2a1b 0%, #241a11 26%, #302216 50%, #1b130c 74%, #2b1e15 100%);
+  }
+
+  .door-leaf[data-nivel="2"] .door-handle-knob {
+    background: radial-gradient(circle at 34% 30%, #eef2f6, #9aa5b1 38%, #4b5563 72%, #1f2937 100%);
+  }
+
+  .door-leaf[data-nivel="2"] .door-handle-plate {
+    background: linear-gradient(180deg, #e5edf5, #7b8794 45%, #2f3742);
+  }
+
+  .door-leaf[data-nivel="2"] .door-hinge {
+    background:
+      radial-gradient(circle at 50% 30%, rgba(15, 20, 25, 0.8) 0 0.9px, transparent 1.4px),
+      radial-gradient(circle at 50% 70%, rgba(15, 20, 25, 0.8) 0 0.9px, transparent 1.4px),
+      linear-gradient(90deg, #e5edf5 0%, #7b8794 38%, #2f3742 100%);
+  }
+
+  .door-peephole[data-nivel="2"] {
+    top: 26.5%;
+    width: 47%;
+    background: conic-gradient(
+      from 210deg,
+      #e5edf5,
+      #7b8794 18%,
+      #c7d2dd 34%,
+      #4b5563 52%,
+      #9aa5b1 68%,
+      #2f3742 84%,
+      #e5edf5 100%
+    );
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.55),
+      0 2px 6px rgba(0, 0, 0, 0.6),
+      0 0 14px rgba(160, 180, 200, 0.16),
+      inset 0 1px 1px rgba(240, 248, 255, 0.6);
+  }
+
+  /* Nivel 3 · El Burócrata: acero institucional con ventana enrejada */
+  .door-frame[data-nivel="3"] {
+    border-radius: 3cqw 3cqw 1.5cqw 1.5cqw;
+    background:
+      radial-gradient(circle at 12% 12%, rgba(255, 255, 255, 0.08), transparent 18%),
+      linear-gradient(160deg, #555b57 0%, #343a37 40%, #252a28 72%, #1a1e1c 100%);
+    box-shadow:
+      0 34px 60px -24px rgba(0, 0, 0, 0.92),
+      0 0 0 1px rgba(120, 140, 130, 0.28),
+      inset 0 1px 0 rgba(220, 235, 228, 0.18),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .door-leaf[data-nivel="3"] {
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
+      linear-gradient(160deg, #4a5a53 0%, #35433e 38%, #2a3532 68%, #1f2825 100%);
+  }
+
+  .door-chamber[data-nivel="3"] {
+    background: radial-gradient(
+      80% 65% at 62% 46%,
+      #f2fff8 0%,
+      #c9f0dc 20%,
+      #86c9a8 46%,
+      #3f6f58 76%,
+      #12211a 100%
+    );
+  }
+
+  .door-leak[data-nivel="3"] {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(214, 245, 228, 0.9) 18%,
+      #f2fff8 50%,
+      rgba(214, 245, 228, 0.9) 82%,
+      transparent
+    );
+    box-shadow: 0 0 18px 4px rgba(134, 201, 168, 0.45);
+  }
+
+  .door-number[data-nivel="3"],
+  .door-nameplate[data-nivel="3"] {
+    background: linear-gradient(135deg, #e6ede8 0%, #a9b5af 40%, #7c8882 70%, #56615c 100%);
+    color: #101614;
+    box-shadow:
+      0 2px 5px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 0 0 1px rgba(0, 0, 0, 0.4);
+  }
+
+  .door-peephole[data-nivel="3"] {
+    top: 22%;
+    width: 48%;
+    height: 20%;
+    aspect-ratio: auto;
+    border-radius: 1.2cqw;
+    padding: 3.2%;
+    background: linear-gradient(150deg, #aab6b0 0%, #5d6c66 35%, #2f3a36 70%, #1b2321 100%);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.6),
+      0 2px 6px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(230, 245, 238, 0.4);
+  }
+
+  .door-peephole[data-nivel="3"] .door-peephole-glass {
+    position: relative;
+    border-radius: 0.8cqw;
+    background:
+      radial-gradient(120% 90% at 50% 16%, rgba(200, 230, 220, 0.12), transparent 44%),
+      radial-gradient(circle at 50% 46%, #1c2421 0%, #0b100e 58%, #040605 100%);
+  }
+
+  .door-peephole[data-nivel="3"] .door-peephole-glass::before,
+  .door-peephole[data-nivel="3"] .door-peephole-glass::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .door-peephole[data-nivel="3"] .door-peephole-glass::before {
+    top: 46%;
+    left: 0;
+    right: 0;
+    height: 8%;
+    background: #0a0e0c;
+    box-shadow: 0 0 0 1px rgba(150, 170, 160, 0.18);
+  }
+
+  .door-peephole[data-nivel="3"] .door-peephole-glass::after {
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 17%, #0a0e0c 17% 25%);
+  }
+
+  .door-leaf[data-nivel="3"] .door-handle,
+  .door-leaf[data-nivel="3"] .door-hinge {
+    display: none;
+  }
+
+  /* Nivel 4 · El Paranoico: acero blindado con rueda de bóveda */
+  .door-frame[data-nivel="4"] {
+    background: linear-gradient(160deg, #3a434f 0%, #222932 40%, #161b21 72%, #0d1115 100%);
+    box-shadow:
+      0 34px 60px -24px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(140, 155, 170, 0.3),
+      inset 0 1px 0 rgba(210, 225, 240, 0.16),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.6),
+      0 0 26px rgba(239, 68, 68, 0.08);
+  }
+
+  .door-frame[data-nivel="4"]::before {
+    content: "";
+    position: absolute;
+    inset: 1.2cqw;
+    border-radius: 2.4cqw;
+    border: 1px solid rgba(170, 185, 200, 0.18);
+    pointer-events: none;
+  }
+
+  .door-leaf[data-nivel="4"] {
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 5px),
+      linear-gradient(150deg, #3b4552 0%, #242c36 40%, #1b222a 70%, #12171d 100%);
+  }
+
+  .door-chamber[data-nivel="4"] {
+    background: radial-gradient(
+      80% 65% at 62% 46%,
+      #fff8ea 0%,
+      #ffe1a6 20%,
+      #f0b45a 46%,
+      #9a641f 76%,
+      #2a1808 100%
+    );
+  }
+
+  .door-leak[data-nivel="4"] {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 225, 166, 0.9) 18%,
+      #fff8ea 50%,
+      rgba(255, 225, 166, 0.9) 82%,
+      transparent
+    );
+    box-shadow: 0 0 18px 4px rgba(240, 180, 90, 0.5);
+  }
+
+  .door-number[data-nivel="4"] {
+    background: linear-gradient(135deg, #3d4855 0%, #232b34 45%, #151b21 100%);
+    color: #f6d38a;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(246, 211, 138, 0.35),
+      0 0 0 1px rgba(246, 211, 138, 0.35);
+  }
+
+  .door-nameplate[data-nivel="4"] {
+    background: linear-gradient(135deg, #333e4a 0%, #1d242c 45%, #11161b 100%);
+    color: #f2e8d5;
+    box-shadow:
+      0 2px 5px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(246, 211, 138, 0.3),
+      0 0 0 1px rgba(246, 211, 138, 0.3);
+  }
+
+  .door-peephole[data-nivel="4"] {
+    top: 21%;
+    width: 42%;
+    background: conic-gradient(
+      from 210deg,
+      #9aa5b1,
+      #3b4552 18%,
+      #7b8794 34%,
+      #1f2630 52%,
+      #6b7785 68%,
+      #161c23 84%,
+      #9aa5b1 100%
+    );
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.65),
+      0 2px 8px rgba(0, 0, 0, 0.7),
+      0 0 18px rgba(239, 68, 68, 0.14),
+      inset 0 1px 1px rgba(220, 235, 250, 0.45);
+  }
+
+  .door-peephole[data-nivel="4"] .door-peephole-glass {
+    background:
+      radial-gradient(120% 90% at 50% 16%, rgba(200, 220, 240, 0.12), transparent 44%),
+      radial-gradient(circle at 50% 46%, #171d25 0%, #0a0e13 58%, #04060a 100%);
+  }
+
+  .door-leaf[data-nivel="4"] .door-handle,
+  .door-leaf[data-nivel="4"] .door-hinge {
+    display: none;
+  }
+
+  /* Nivel 5 · El Búnker: acero macizo, rueda central, pistones y franjas de peligro */
+  .door-frame[data-nivel="5"] {
+    border-radius: 2.2cqw;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.07), transparent 22%),
+      linear-gradient(160deg, #5b5d57 0%, #3b3d38 38%, #2a2c28 70%, #1b1c19 100%);
+    box-shadow:
+      0 34px 60px -24px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(180, 170, 120, 0.28),
+      inset 0 1px 0 rgba(240, 235, 210, 0.16),
+      inset 0 -3px 10px rgba(0, 0, 0, 0.65);
+  }
+
+  .door-frame[data-nivel="5"]::before {
+    content: "";
+    position: absolute;
+    inset: 1.1cqw;
+    border-radius: 1.6cqw;
+    border: 1px solid rgba(200, 195, 165, 0.18);
+    pointer-events: none;
+  }
+
+  .door-frame[data-nivel="5"]::after {
+    content: "";
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    bottom: 0.7cqw;
+    height: 1.5cqw;
+    border-radius: 2px;
+    background: repeating-linear-gradient(45deg, #e8b04a 0 5px, #15181a 5px 10px);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .door-leaf[data-nivel="5"] {
+    background:
+      radial-gradient(120% 90% at 50% 20%, rgba(255, 255, 255, 0.06), transparent 55%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 6px),
+      linear-gradient(160deg, #3c423b 0%, #2a2f2a 40%, #1e221e 72%, #141714 100%);
+  }
+
+  .door-chamber[data-nivel="5"] {
+    background: radial-gradient(
+      80% 65% at 62% 46%,
+      #ffffff 0%,
+      #fff1cc 22%,
+      #f6c869 48%,
+      #a8762a 76%,
+      #2a1808 100%
+    );
+  }
+
+  .door-leak[data-nivel="5"] {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 241, 204, 0.95) 18%,
+      #ffffff 50%,
+      rgba(255, 241, 204, 0.95) 82%,
+      transparent
+    );
+    box-shadow: 0 0 22px 5px rgba(246, 200, 105, 0.55);
+  }
+
+  .door-number[data-nivel="5"] {
+    background: linear-gradient(135deg, #f6d38a 0%, #e8b04a 45%, #b07f25 100%);
+    color: #12140f;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 246, 224, 0.65),
+      0 0 0 2px #15181a;
+  }
+
+  .door-nameplate[data-nivel="5"] {
+    top: 45.5%;
+    background: #141713;
+    color: #f6d38a;
+    letter-spacing: 0.14em;
+    box-shadow:
+      0 2px 5px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 1px #e8b04a;
+  }
+
+  .door-peephole[data-nivel="5"] {
+    top: 20%;
+    width: 38%;
+    background: conic-gradient(
+      from 210deg,
+      #c7ccc4,
+      #4a524b 18%,
+      #8f978e 34%,
+      #1d221e 52%,
+      #6f776f 68%,
+      #141814 84%,
+      #c7ccc4 100%
+    );
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.7),
+      0 2px 8px rgba(0, 0, 0, 0.75),
+      0 0 20px rgba(246, 211, 138, 0.16),
+      inset 0 1px 1px rgba(240, 240, 225, 0.4);
+  }
+
+  .door-peephole[data-nivel="5"] .door-peephole-glass {
+    background:
+      radial-gradient(120% 90% at 50% 16%, rgba(255, 241, 204, 0.14), transparent 44%),
+      radial-gradient(circle at 50% 46%, #1c1f1a 0%, #0b0d0a 58%, #040504 100%);
+  }
+
+  .door-leaf[data-nivel="5"] .door-handle,
+  .door-leaf[data-nivel="5"] .door-hinge {
+    display: none;
+  }
+
+  .door-led {
+    animation: led-pulse 2.4s ease-in-out infinite;
+  }
+
+  .door-warning {
+    animation: warning-pulse 1.8s ease-in-out infinite;
+  }
+
+  .door-beacon {
+    animation: warning-pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes led-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes warning-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+}

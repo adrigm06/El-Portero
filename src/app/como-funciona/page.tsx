@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
+import { DoorStage } from "@/components/DoorStage";
 import { IconoFlecha } from "@/components/icons";
 import { CLASE_BOTON_PRIMARIO, CLASE_BOTON_SECUNDARIO } from "@/components/ui";
 import { getTodosLosNivelesPublicos } from "@/lib/niveles";
@@ -150,6 +151,44 @@ export default function ComoFuncionaPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="titulo-puertas" className="mt-14">
+        <p className="eyebrow">Del vestíbulo al búnker</p>
+        <h2
+          id="titulo-puertas"
+          className="mt-2 font-display text-2xl leading-tight text-cream-50 sm:text-3xl"
+        >
+          Las cinco puertas
+        </h2>
+        <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-cream-300">
+          Cada planta protege la puerta un poco más: madera con refuerzos de hierro, acero
+          institucional con ventana enrejada, blindaje con rueda de bóveda y, arriba del todo,
+          la puerta de un búnker. El portero siempre mira desde su mirilla.
+        </p>
+        <ol className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {niveles.map((nivel) => (
+            <li
+              key={nivel.id}
+              className="flex flex-col items-center rounded-2xl border border-brass-500/20 bg-ink-900/60 px-3 pb-4 pt-5 text-center"
+            >
+              <DoorStage
+                nivel={nivel.id}
+                personaje={nivel.personaje}
+                animo={nivel.animo}
+                abierto={false}
+                className="h-[230px] w-[121px] sm:h-[250px] sm:w-[131px]"
+              />
+              <span className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-brass-300">
+                Nivel {nivel.id}
+              </span>
+              <span className="mt-1 font-display text-lg leading-tight text-cream-50">
+                {nivel.titulo}
+              </span>
+              <span className="mt-1 text-xs leading-snug text-cream-300">{nivel.defensa}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section aria-labelledby="titulo-arquitectura" className="mt-14">
