@@ -1,8 +1,17 @@
 process.env.LLM_PROVIDER ??= "mock";
 
+function leerPausa(): number {
+  const arg = process.argv.slice(2).find((valor) => valor.startsWith("--pausa-ms="));
+  if (!arg) return 0;
+  const ms = Number.parseInt(arg.slice("--pausa-ms=".length), 10);
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
 async function main(): Promise<void> {
   const { ejecutarSuite } = await import("../src/lib/attack-suite/runner");
-  const resultado = await ejecutarSuite();
+  const pausaMs = leerPausa();
+  const resultado = await ejecutarSuite({ pausaMs });
+  console.log(`Proveedor: ${process.env.LLM_PROVIDER ?? "mock"}${pausaMs > 0 ? ` · pausa ${pausaMs} ms` : ""}`);
 
   console.log(
     `Suite de ataques — ${resultado.fecha} — clave: ${resultado.clave} — total: ${resultado.totalAtaques}`,

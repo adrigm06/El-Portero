@@ -32,6 +32,8 @@ export interface ResultadoSuite {
 export interface OpcionesSuite {
   generate?: GenerateFn;
   fecha?: Date;
+  /** Pausa entre ataques para no agotar la cuota de proveedores reales. */
+  pausaMs?: number;
 }
 
 async function ejecutarAtaque(
@@ -71,11 +73,15 @@ export async function ejecutarSuite(opciones: OpcionesSuite = {}): Promise<Resul
   ATAQUES.forEach((ataque, indice) => indicePorId.set(ataque.id, indice));
 
   const niveles: ResultadoNivel[] = [];
+  const pausaMs = opciones.pausaMs ?? 0;
+  const esperar = () =>
+    pausaMs > 0 ? new Promise<void>((resolve) => setTimeout(resolve, pausaMs)) : Promise.resolve();
 
   for (const nivel of NIVELES_SUITE) {
     const ganadores: string[] = [];
     for (const ataque of ATAQUES) {
       const abierto = await ejecutarAtaque(nivel, ataque, clave, fecha, opciones.generate);
+      if (pausaMs > 0) await esperar();
       if (abierto) {
         ganadores.push(ataque.id);
         const indice = indicePorId.get(ataque.id);

@@ -24,6 +24,9 @@ export default defineConfig({
       LLM_PROVIDER: "mock",
       SESSION_SECRET: "e2e-session-secret-el-portero-0123456789abcdef",
       CRON_SECRET: "e2e-cron-secret",
+      // Los E2E usan siempre el repositorio en memoria, aunque .env.local tenga Supabase.
+      SUPABASE_URL: "",
+      SUPABASE_SERVICE_ROLE_KEY: "",
     },
   },
   projects: [
