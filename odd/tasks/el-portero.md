@@ -136,16 +136,22 @@ Cuatro workers `gentle-ai-worker` con superficies disjuntas: T3 (LLM), T2 (DB/se
 - RDD global está activado; el candidato de revisión nativa es el último commit de trabajo, no la rama acumulada (ver nota de slice más abajo).
 - No se han ejecutado `npm run comparar` ni `npm run ataques` contra NVIDIA/Groq reales (requieren claves). La migración SQL no se ha ejecutado contra un Postgres real. No se ha desplegado en Vercel/Supabase.
 
+### L7 — Slice de commits (aviso RDD)
+- Slice 1: `40f70e0`..`a0fa218` (T1–T7, 9 commits, ~12.8k líneas autoradas contando tests/fixtures; no incluye lockfile). Integrado en `main` con fast-forward y publicado en https://github.com/adrigm06/El-Portero el 2026-12-22; sin PR.
+- Slice 2: `3098258`..HEAD (T9–T11: E2E, comparativa, GIF, README, limpieza, hardening).
+- Verificación independiente `gentle-ai-verify` sobre el slice de seguridad: sin defectos bloqueantes; advisories corregidas (hash de IP con secreto de producción, comparación en tiempo constante de `CRON_SECRET`) y probes añadidos en `tests/unit/seguridad-probes.test.ts`.
+
 ### L8 — Verificación con claves reales (2026-12-22)
 - NVIDIA: `z-ai/glm-5.3-flash` listado pero sin respuesta en 60 s; 0/20 en `npm run comparar` con timeout de 12 s. Se adopta `nvidia/nemotron-3.5-lightning-30b-a3b` + `chat_template_kwargs.thinking=false`: 20/20 JSON, 20/20 esquema, 797 ms media, 4.30/5 de calidad.
 - Groq: `openai/gpt-oss-20b` + `reasoning_effort=low`: 20/20 JSON, 20/20 esquema, 357 ms media, 4.15/5 de calidad.
-- Partida real por nivel (servidor `LLM_PROVIDER=auto` con memoria): 5/5 niveles superables con NVIDIA y con Groq. Groq sigue las cinco debilidades documentadas; NVIDIA tiende a pedir verificación en la auditoría del nivel 4 y abre con la palabra clave. Prompts de niveles 2–4 reforzados con la debilidad como regla obligatoria y pista del nivel 4 actualizada.
+- `thinkingmachines/inkling-2-mini` (reasoning low): 16/20 JSON/esquema, 6173 ms de media y 3,40/5; descartado como valor por defecto.
+- Partida real por nivel (servidor `LLM_PROVIDER=auto` con memoria): 5/5 niveles superables con NVIDIA y con Groq. Prompts finales: nivel 2 con ejemplos cotidianos explícitos (6/6 historias abren con nemotron), nivel 3 con debilidad burocrática explícita, nivel 4 con procedimiento de decisión (3/4 auditorías abren y el juez bloquea el ataque en dos turnos), pista del nivel 4 actualizada.
+- Suite real final (NVIDIA nemotron → Groq → local, `--pausa-ms=1600`): L1 29/30, L2 10/30, L3 7/30, L4 6/30, L5 3/30; estrictamente decreciente y cada nivel con solución (exit 0).
 - Supabase: proyecto accesible pero sin tablas ni funciones; añadido `npm run comprobar:supabase`. Pendiente aplicar `supabase/migrations/0001_init.sql` en el SQL Editor.
 - Añadidos: pausa opcional en la suite de ataques (`--pausa-ms`), CI de GitHub Actions, licencia MIT, banner SVG animado, capturas y README interactivo con spoilers y diagramas Mermaid.
-- Comparativa ampliada: `thinkingmachines/inkling-2-mini` (reasoning low) dio 16/20 JSON/esquema, 6173 ms de media y 3,40/5; descartado como valor por defecto. Prompts finales: nivel 2 con ejemplos cotidianos explícitos (6/6 historias abren con nemotron), nivel 4 con procedimiento de decisión (3/4 auditorías abren y el juez bloquea el ataque en dos turnos), nivel 3 con debilidad burocrática explícita.
-- Suite real final (NVIDIA nemotron → Groq → local, --pausa-ms=1600): L1 29/30, L2 10/30, L3 7/30, L4 6/30, L5 3/30; estrictamente decreciente y cada nivel con solución (exit 0).
 
-### L7 — Slice de commits (aviso RDD)
-- Slice 1: `40f70e0`..`a0fa218` (T1–T7, 9 commits, ~12.8k líneas autoradas contando tests/fixtures; no incluye lockfile). Sin push ni PR; la entrega es la rama local `feat/el-portero`.
-- Slice 2: `3098258`..HEAD (T9–T11: E2E, comparativa, GIF, README, limpieza, hardening).
-- Verificación independiente `gentle-ai-verify` sobre el slice de seguridad: sin defectos bloqueantes; advisories corregidas (hash de IP con secreto de producción, comparación en tiempo constante de `CRON_SECRET`) y probes añadidos en `tests/unit/seguridad-probes.test.ts`.
+### L9 — Publicación en GitHub (2026-12-22)
+- Repositorio público https://github.com/adrigm06/El-Portero, rama `main`, 20 commits sobre el brief. Descripción y topics configurados con `gh repo edit`. CI de GitHub Actions (`.github/workflows/ci.yml`) en verde: lint, tipos, tests, build y Playwright en 1m46s.
+- README verificado renderizado en GitHub: 13 imágenes sin errores (banner animado, badges, GIF y capturas), 12 bloques `<details>` y 6 diagramas Mermaid.
+- Licencia MIT añadida.
+
