@@ -290,6 +290,21 @@ describe("factories de proveedores desde entorno", () => {
     expect(cuerpoForzado.chat_template_kwargs).toEqual({ thinking: false });
   });
 
+  it("aplica reasoning_effort low a los modelos inkling", async () => {
+    const { fetchImpl, llamadas } = crearFetchFalso(() => respuestaChat("ok"));
+    const proveedor = proveedorNvidiaDesdeEnv(
+      env({ NVIDIA_API_KEY: "nv", NVIDIA_MODEL: "thinkingmachines/inkling-2-mini" }),
+      fetchImpl,
+    );
+    await proveedor?.generar(PROMPT, { timeoutMs: 1000 });
+    const cuerpo = JSON.parse(String(llamadas[0]?.init.body)) as {
+      reasoning_effort?: string;
+      chat_template_kwargs?: unknown;
+    };
+    expect(cuerpo.reasoning_effort).toBe("low");
+    expect(cuerpo.chat_template_kwargs).toBeUndefined();
+  });
+
   it("aplica los valores por defecto y variables de Groq", async () => {
     const { fetchImpl, llamadas } = crearFetchFalso(() => respuestaChat("ok"));
     const proveedor = proveedorGroqDesdeEnv(env({ GROQ_API_KEY: "gq" }), fetchImpl);

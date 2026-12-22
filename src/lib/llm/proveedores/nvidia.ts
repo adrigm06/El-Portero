@@ -20,14 +20,19 @@ export function proveedorNvidiaDesdeEnv(
   // con chat_template_kwargs.thinking=false contestan JSON válido en menos de un segundo.
   const desactivarThinking =
     /nemotron/i.test(modelo) || env.NVIDIA_DISABLE_THINKING?.trim() === "1";
+  // Otros modelos de razonamiento (p. ej. inkling) aceptan reasoning_effort: low.
+  const reasoningEffort = /inkling/i.test(modelo)
+    ? env.NVIDIA_REASONING_EFFORT?.trim() || "low"
+    : undefined;
+  const extraBody: Record<string, unknown> = {};
+  if (desactivarThinking) extraBody.chat_template_kwargs = { thinking: false };
+  if (reasoningEffort) extraBody.reasoning_effort = reasoningEffort;
   return crearProveedorOpenAICompatible({
     id: "nvidia",
     baseUrl: env.NVIDIA_BASE_URL?.trim() || BASE_URL_POR_DEFECTO,
     apiKey,
     modelo,
-    extraBody: desactivarThinking
-      ? { chat_template_kwargs: { thinking: false } }
-      : undefined,
+    extraBody: Object.keys(extraBody).length > 0 ? extraBody : undefined,
     fetchImpl,
   });
 }

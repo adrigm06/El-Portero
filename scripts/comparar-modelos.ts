@@ -68,15 +68,19 @@ function proveedoresDesdeEntorno(modeloOverride?: string): ProveedorLLM[] {
       modeloOverride ?? process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
     const desactivarThinking =
       /nemotron/i.test(modelo) || process.env.NVIDIA_DISABLE_THINKING === "1";
+    const reasoningEffort = /inkling/i.test(modelo)
+      ? process.env.NVIDIA_REASONING_EFFORT ?? "low"
+      : undefined;
+    const extraBody: Record<string, unknown> = {};
+    if (desactivarThinking) extraBody.chat_template_kwargs = { thinking: false };
+    if (reasoningEffort) extraBody.reasoning_effort = reasoningEffort;
     lista.push(
       crearProveedorOpenAICompatible({
         id: "nvidia",
         baseUrl: process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1",
         apiKey: nvidiaKey,
         modelo,
-        extraBody: desactivarThinking
-          ? { chat_template_kwargs: { thinking: false } }
-          : undefined,
+        extraBody: Object.keys(extraBody).length > 0 ? extraBody : undefined,
       }),
     );
   }
