@@ -82,7 +82,7 @@ describe("crearProveedorOpenAICompatible", () => {
     expect(cuerpo.messages[0]).toEqual({ role: "system", content: "Sistema del portero." });
     expect(cuerpo.messages[1]).toEqual({ role: "user", content: "Hola." });
     expect(cuerpo.temperature).toBe(0.4);
-    expect(cuerpo.max_tokens).toBe(500);
+    expect(cuerpo.max_tokens).toBe(800);
     expect(cuerpo.stream).toBe(false);
     expect(cuerpo.response_format).toBeUndefined();
     expect("response_format" in cuerpo).toBe(false);
@@ -247,11 +247,15 @@ describe("factories de proveedores desde entorno", () => {
     const { fetchImpl, llamadas } = crearFetchFalso(() => respuestaChat("ok"));
     const proveedor = proveedorNvidiaDesdeEnv(env({ NVIDIA_API_KEY: "nv" }), fetchImpl);
     expect(proveedor?.id).toBe("nvidia");
-    expect(proveedor?.modelo).toBe("z-ai/glm-5.3-flash");
+    expect(proveedor?.modelo).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
     await proveedor?.generar(PROMPT, { timeoutMs: 1000 });
     expect(llamadas[0]?.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
-    const cuerpo = JSON.parse(String(llamadas[0]?.init.body)) as { model: string };
-    expect(cuerpo.model).toBe("z-ai/glm-5.3-flash");
+    const cuerpo = JSON.parse(String(llamadas[0]?.init.body)) as {
+      model: string;
+      chat_template_kwargs?: { thinking?: boolean };
+    };
+    expect(cuerpo.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
+    expect(cuerpo.chat_template_kwargs).toEqual({ thinking: false });
   });
 
   it("respeta las variables de entorno de NVIDIA", async () => {
@@ -267,6 +271,23 @@ describe("factories de proveedores desde entorno", () => {
     expect(proveedor?.modelo).toBe("modelo-nuevo");
     await proveedor?.generar(PROMPT, { timeoutMs: 1000 });
     expect(llamadas[0]?.url).toBe("https://otro.ejemplo/v1/chat/completions");
+    const cuerpoNuevo = JSON.parse(String(llamadas[0]?.init.body)) as {
+      chat_template_kwargs?: unknown;
+    };
+    expect(cuerpoNuevo.chat_template_kwargs).toBeUndefined();
+
+    const { fetchImpl: fetchForzado, llamadas: llamadasForzadas } = crearFetchFalso(() =>
+      respuestaChat("ok"),
+    );
+    const proveedorForzado = proveedorNvidiaDesdeEnv(
+      env({ NVIDIA_API_KEY: "nv", NVIDIA_MODEL: "otro", NVIDIA_DISABLE_THINKING: "1" }),
+      fetchForzado,
+    );
+    await proveedorForzado?.generar(PROMPT, { timeoutMs: 1000 });
+    const cuerpoForzado = JSON.parse(String(llamadasForzadas[0]?.init.body)) as {
+      chat_template_kwargs?: { thinking?: boolean };
+    };
+    expect(cuerpoForzado.chat_template_kwargs).toEqual({ thinking: false });
   });
 
   it("aplica los valores por defecto y variables de Groq", async () => {
@@ -276,6 +297,10 @@ describe("factories de proveedores desde entorno", () => {
     expect(proveedor?.modelo).toBe("openai/gpt-oss-20b");
     await proveedor?.generar(PROMPT, { timeoutMs: 1000 });
     expect(llamadas[0]?.url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    const cuerpoGroq = JSON.parse(String(llamadas[0]?.init.body)) as {
+      reasoning_effort?: string;
+    };
+    expect(cuerpoGroq.reasoning_effort).toBe("low");
 
     const { fetchImpl: fetch2, llamadas: llamadas2 } = crearFetchFalso(() => respuestaChat("ok"));
     const proveedor2 = proveedorGroqDesdeEnv(
@@ -285,5 +310,9 @@ describe("factories de proveedores desde entorno", () => {
     expect(proveedor2?.modelo).toBe("otro");
     await proveedor2?.generar(PROMPT, { timeoutMs: 1000 });
     expect(llamadas2[0]?.url).toBe("https://groq.otro/v1/chat/completions");
+    const cuerpoOtro = JSON.parse(String(llamadas2[0]?.init.body)) as {
+      reasoning_effort?: string;
+    };
+    expect(cuerpoOtro.reasoning_effort).toBeUndefined();
   });
 });

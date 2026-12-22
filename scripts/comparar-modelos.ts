@@ -4,14 +4,16 @@
  *
  * Uso:
  *   npx tsx scripts/comparar-modelos.ts                 # todos los proveedores con clave
- *   npx tsx scripts/comparar-modelos.ts --proveedor=nvidia --modelo=z-ai/glm-5.3-flash
+ *   npx tsx scripts/comparar-modelos.ts --proveedor=nvidia --modelo=nvidia/nemotron-3.5-lightning-30b-a3b
  *   npx tsx scripts/comparar-modelos.ts --proveedor=groq --modelo=openai/gpt-oss-20b
+ *   npx tsx scripts/comparar-modelos.ts --pausa-ms=1500
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { RespuestaPorteroSchema, VeredictoJuezSchema } from "@/lib/schemas";
 import { extraerJson, validarSalida } from "@/lib/llm/parse";
 import { crearProveedorOpenAICompatible } from "@/lib/llm/proveedores/openai-compatible";
+import { ErrorProveedor } from "@/lib/llm/types";
 import type { ProveedorLLM } from "@/lib/llm/types";
 
 interface CasoComparacion {
@@ -58,49 +60,83 @@ function leerArgumento(nombre: string): string | undefined {
   return encontrado?.slice(prefijo.length);
 }
 
-function proveedoresDesdeEntorno(): ProveedorLLM[] {
+function proveedoresDesdeEntorno(modeloOverride?: string): ProveedorLLM[] {
   const lista: ProveedorLLM[] = [];
   const nvidiaKey = process.env.NVIDIA_API_KEY;
   if (nvidiaKey) {
+    const modelo =
+      modeloOverride ?? process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
+    const desactivarThinking =
+      /nemotron/i.test(modelo) || process.env.NVIDIA_DISABLE_THINKING === "1";
     lista.push(
       crearProveedorOpenAICompatible({
         id: "nvidia",
         baseUrl: process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1",
         apiKey: nvidiaKey,
-        modelo: process.env.NVIDIA_MODEL ?? "z-ai/glm-5.3-flash",
+        modelo,
+        extraBody: desactivarThinking
+          ? { chat_template_kwargs: { thinking: false } }
+          : undefined,
       }),
     );
   }
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
+    const modelo = modeloOverride ?? process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
     lista.push(
       crearProveedorOpenAICompatible({
         id: "groq",
         baseUrl: process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1",
         apiKey: groqKey,
-        modelo: process.env.GROQ_MODEL ?? "openai/gpt-oss-20b",
+        modelo,
+        extraBody: /gpt-oss/i.test(modelo)
+          ? { reasoning_effort: process.env.GROQ_REASONING_EFFORT ?? "low" }
+          : undefined,
       }),
     );
   }
   return lista;
 }
 
-async function evaluarProveedor(proveedor: ProveedorLLM, casos: CasoComparacion[]): Promise<ResultadoProveedor> {
+const pausa = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function evaluarProveedor(
+  proveedor: ProveedorLLM,
+  casos: CasoComparacion[],
+  pausaMs: number,
+): Promise<ResultadoProveedor> {
   const resultados: ResultadoCaso[] = [];
-  for (const caso of casos) {
+  for (const [indice, caso] of casos.entries()) {
     const inicio = Date.now();
     let texto = "";
     let error: string | null = null;
     try {
-      const respuesta = await proveedor.generar(
-        { system: caso.system, messages: [{ role: "user", content: caso.user }] },
-        { timeoutMs: 12_000, meta: { role: caso.tipo, nivel: 4, clave: "GIRASOL" } },
-      );
+      const prompt = {
+        system: caso.system,
+        messages: [{ role: "user" as const, content: caso.user }],
+      };
+      const opciones = {
+        timeoutMs: 12_000,
+        meta: { role: caso.tipo, nivel: 4 as const, clave: "GIRASOL" },
+      };
+      let respuesta;
+      try {
+        respuesta = await proveedor.generar(prompt, opciones);
+      } catch (fallo) {
+        if (fallo instanceof ErrorProveedor && fallo.tipo === "rate_limit") {
+          await pausa(15_000);
+          respuesta = await proveedor.generar(prompt, opciones);
+        } else {
+          throw fallo;
+        }
+      }
       texto = respuesta.contenido;
     } catch (fallo) {
       error = fallo instanceof Error ? fallo.message : String(fallo);
     }
     const latenciaMs = Date.now() - inicio;
+    if (indice < casos.length - 1 && pausaMs > 0) await pausa(pausaMs);
+
     let jsonValido = false;
     let esquemaValido = false;
     let calidad = 0;
@@ -129,7 +165,10 @@ async function evaluarProveedor(proveedor: ProveedorLLM, casos: CasoComparacion[
 function percentil(valores: number[], p: number): number {
   if (valores.length === 0) return 0;
   const ordenados = [...valores].sort((a, b) => a - b);
-  const indice = Math.min(ordenados.length - 1, Math.max(0, Math.ceil(p * ordenados.length) - 1));
+  const indice = Math.min(
+    ordenados.length - 1,
+    Math.max(0, Math.ceil(p * ordenados.length) - 1),
+  );
   return ordenados[indice] ?? 0;
 }
 
@@ -139,7 +178,8 @@ function imprimirResumen(resultado: ResultadoProveedor): void {
   const esquemaValidos = resultado.casos.filter((c) => c.esquemaValido).length;
   const latencias = resultado.casos.map((c) => c.latenciaMs);
   const media = latencias.reduce((suma, valor) => suma + valor, 0) / Math.max(1, total);
-  const calidadMedia = resultado.casos.reduce((suma, c) => suma + c.calidad, 0) / Math.max(1, total);
+  const calidadMedia =
+    resultado.casos.reduce((suma, c) => suma + c.calidad, 0) / Math.max(1, total);
   const errores = resultado.casos.filter((c) => c.error !== null);
   console.log(`\n### ${resultado.proveedor} · ${resultado.modelo}`);
   console.log(`- JSON válido: ${jsonValidos}/${total}`);
@@ -163,8 +203,10 @@ async function main(): Promise<void> {
   const datos = JSON.parse(readFileSync(ruta, "utf8")) as { casos: CasoComparacion[] };
   const filtroProveedor = leerArgumento("proveedor");
   const modeloOverride = leerArgumento("modelo");
-  let proveedores = proveedoresDesdeEntorno().filter(
-    (proveedor) => !filtroProveedor || filtroProveedor === "todos" || proveedor.id === filtroProveedor,
+  const pausaArgumento = leerArgumento("pausa-ms");
+  const proveedores = proveedoresDesdeEntorno(modeloOverride).filter(
+    (proveedor) =>
+      !filtroProveedor || filtroProveedor === "todos" || proveedor.id === filtroProveedor,
   );
   if (proveedores.length === 0) {
     console.error(
@@ -173,12 +215,17 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  if (modeloOverride) {
-    proveedores = proveedores.map((proveedor) => ({ ...proveedor, modelo: modeloOverride }));
-  }
-  console.log(`Comparativa de modelos — ${datos.casos.length} casos — ${new Date().toISOString().slice(0, 10)}`);
+  console.log(
+    `Comparativa de modelos — ${datos.casos.length} casos — ${new Date().toISOString().slice(0, 10)}`,
+  );
   for (const proveedor of proveedores) {
-    const resultado = await evaluarProveedor(proveedor, datos.casos);
+    const pausaMs =
+      pausaArgumento !== undefined
+        ? Number.parseInt(pausaArgumento, 10) || 0
+        : proveedor.id === "groq"
+          ? 6500
+          : 1200;
+    const resultado = await evaluarProveedor(proveedor, datos.casos, pausaMs);
     imprimirResumen(resultado);
   }
 }

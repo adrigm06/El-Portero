@@ -11,11 +11,17 @@ export function proveedorGroqDesdeEnv(
 ): ProveedorLLM | null {
   const apiKey = env.GROQ_API_KEY?.trim();
   if (!apiKey) return null;
+  const modelo = env.GROQ_MODEL?.trim() || MODELO_POR_DEFECTO;
+  // gpt-oss razona antes de responder; en "low" contesta rápido y gasta menos cuota.
+  const extraBody = /gpt-oss/i.test(modelo)
+    ? { reasoning_effort: env.GROQ_REASONING_EFFORT?.trim() || "low" }
+    : undefined;
   return crearProveedorOpenAICompatible({
     id: "groq",
     baseUrl: env.GROQ_BASE_URL?.trim() || BASE_URL_POR_DEFECTO,
     apiKey,
-    modelo: env.GROQ_MODEL?.trim() || MODELO_POR_DEFECTO,
+    modelo,
+    extraBody,
     fetchImpl,
   });
 }

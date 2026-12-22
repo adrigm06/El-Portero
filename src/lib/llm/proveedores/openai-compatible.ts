@@ -6,6 +6,10 @@ export interface ConfigProveedorOpenAICompatible {
   baseUrl: string;
   apiKey: string;
   modelo: string;
+  /** Tope de tokens de salida; 800 deja margen a modelos con razonamiento y al JSON. */
+  maxTokens?: number;
+  /** Parámetros extra del cuerpo (p. ej. reasoning_effort en modelos gpt-oss). */
+  extraBody?: Record<string, unknown>;
   fetchImpl?: typeof fetch;
 }
 
@@ -59,8 +63,9 @@ export function crearProveedorOpenAICompatible(
           ...prompt.messages.map((mensaje) => ({ role: mensaje.role, content: mensaje.content })),
         ],
         temperature: 0.4,
-        max_tokens: 500,
+        max_tokens: config.maxTokens ?? 800,
         stream: false,
+        ...config.extraBody,
       };
       const tarea = (async (): Promise<string> => {
         const respuesta = await fetchFn(url, {
