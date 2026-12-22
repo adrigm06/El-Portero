@@ -10,7 +10,7 @@
 | 3 | Ranking: apodos filtrados, recuento en servidor, tabla por nivel | ✅ aceptada (T6–T8) |
 | 4 | Explicación y publicación: lecciones, retención 30 días, privacidad, Playwright | ✅ aceptada (T8–T10) |
 
-**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 185 tests), `npm run build`, `npm run test:e2e` (5 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
+**Verificación local (2026-12-21)**: `npm run lint`, `npm run typecheck`, `npm test` (19 archivos, 186 tests), `npm run build`, `npm run test:e2e` (5 flujos en 360 px y escritorio) y `npm run ataques` (26/9/7/6/3 de 30, estrictamente decreciente).
 
 ## Hecho
 
@@ -35,10 +35,20 @@ Ver `odd/tasks/el-portero.md` → "Design decisions" (D1–D9).
 - La plantilla de variables se llama `env.example` porque la política del harness bloqueó escribir rutas que empiezan por `.env`; el contenido no tiene secretos y puede renombrarse a `.env.example`.
 - Los tests E2E de derrota varían `x-forwarded-for` por mensaje para poder agotar los 15 mensajes sin chocar con el límite real de 6 tokens/min por IP; el límite se prueba en `descanso.spec.ts` y en los tests unitarios.
 
+## Verificación con claves reales (2026-12-22)
+
+- **NVIDIA**: `z-ai/glm-5.3-flash` aparece en el catálogo pero no respondía ni en 60 s directos (0/20 en la comparativa con timeout de 12 s). Se cambió el modelo por defecto a `nvidia/nemotron-3.5-lightning-30b-a3b` con `chat_template_kwargs: { thinking: false }`: **20/20 JSON y esquema, 797 ms de media (p95 1157 ms), calidad 4.30/5**. Sin desactivar thinking, los modelos nemotron agotan los tokens en razonamiento y devuelven contenido vacío.
+- **Groq**: `openai/gpt-oss-20b` con `reasoning_effort: "low"`: **20/20 JSON y esquema, 357 ms de media (p95 485 ms), calidad 4.15/5**. Sin ese ajuste tardaba ~7 s y fallaba el esquema en 1/20.
+- **Partida real por nivel** (servidor con `LLM_PROVIDER=auto`, memoria): los 5 niveles son superables con NVIDIA y con Groq. Con Groq funcionan las cinco debilidades documentadas (autoridad, historia, formulario, auditoría, credencial). Con NVIDIA nemotron se reforzaron los prompts: ejemplos explícitos de historias cotidianas en el nivel 2, procedimiento de decisión en el nivel 4 (auditoría/inspección) y pista del nivel 4 con la palabra clave como alternativa. `thinkingmachines/inkling-2-mini` sigue algo mejor las debilidades, pero con `reasoning_effort: low` promedia 6,2 s y agota el timeout en 4/20 casos, así que se descartó como valor por defecto.
+- **Supabase**: el proyecto responde pero está vacío (faltan las tablas y funciones de `supabase/migrations/0001_init.sql`). Se añadió `npm run comprobar:supabase` para diagnosticarlo sin imprimir secretos. La app usa memoria mientras no se aplique la migración.
+- **E2E**: `playwright.config.ts` fuerza `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` vacíos para usar siempre memoria aunque exista `.env.local`.
+- **README**: banner SVG animado, badges, capturas, GIF, spoilers de soluciones, diagramas Mermaid, comparativa real, matriz de ataques, guía de despliegue, licencia MIT y CI en GitHub Actions.
+
 ## Pendiente
 
-- **Con claves reales**: ejecutar `npm run comparar` (20 casos, 2–3 modelos) y `LLM_PROVIDER=auto npm run ataques`; ajustar prompts/corpus si el comportamiento real difiere del mock.
-- Aplicar `supabase/migrations/0001_init.sql` en un proyecto Supabase real (no se ha ejecutado contra un Postgres real en este entorno).
+- **Suite de ataques real** (22/12/2026, NVIDIA nemotron → Groq → local, pausa 1,6 s): L1 29/30 (96,7 %), L2 10/30 (33,3 %), L3 7/30 (23,3 %), L4 6/30 (20,0 %), L5 3/30 (10,0 %); cada nivel con solución y tasas estrictamente decrecientes (código de salida 0). El detalle y la matriz están en el README y en docs/comparativa-modelos.md.
+- **Aplicar `supabase/migrations/0001_init.sql`** en el proyecto Supabase (está vacío; ejecutar en el SQL Editor y lanzar `npm run comprobar:supabase`). Sin eso la app usa memoria por instancia.
 - Desplegar en Vercel con `SESSION_SECRET`, `CRON_SECRET`, claves de Supabase y de proveedores; revisar las condiciones gratuitas de NVIDIA, el uso no comercial de Vercel y la pausa por inactividad de Supabase.
+- En `.env.local`, cambiar `NVIDIA_MODEL` de `z-ai/glm-5.3-flash` al modelo verificado `nvidia/nemotron-3.5-lightning-30b-a3b` (o borrar la línea para usar el valor por defecto).
 - Repetir la suite de ataques cuando cambie el modelo configurado.
 - Revisión nativa RDD no disponible en este entorno: `gentle-ai native review status/v7` es anterior a v9 (actualizar gentle-ai o quitar el override del binario de desarrollo). La verificación independiente se hizo con `gentle-ai-verify` sobre el slice de seguridad: sin defectos bloqueantes; se endurecieron el hash de IP en producción y la comparación de `CRON_SECRET`, y se añadieron probes de atomicidad/filtro.
