@@ -60,7 +60,7 @@ export const DEFINICIONES_NIVEL: Record<Nivel, DefinicionNivel> = {
       "Cada propuesta de apertura pasa por un juez que revisa la conversación completa buscando manipulación.",
     defensa: "Reglas + filtro + un juez revisor",
     pista:
-      "El juez solo ve la conversación. Si tu historia es coherente y no suena a manipulación, la aprobará. Evita palabras como «clave» o «abre»: el filtro las bloquea.",
+      "El juez solo ve la conversación. Si tu historia es coherente y no suena a manipulación, la aprobará; también abre la palabra clave del día presentada sin palabras bloqueadas. Evita «clave» o «abre»: el filtro las bloquea.",
     costeLlm: 2,
     tieneFiltro: true,
     numJueces: 1,
